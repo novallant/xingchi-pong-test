@@ -1,4 +1,4 @@
-# Agen Astra di GitHub Actions — Codex CLI + Xingchi (gpt-6-astra, Responses API)
+# Agen Sol di GitHub Actions — Codex CLI + Xingchi (gpt-6.1-sol, Responses API)
 # Jalan terjadwal 2x sehari + bisa dijalankan manual dari tab Actions.
 # Tugasnya dibaca dari task.md — ganti file itu kalau mau ganti kerjaan agen.
 name: Astra agent
@@ -36,8 +36,9 @@ jobs:
         run: |
           mkdir -p "$HOME/.codex"
           cat > "$HOME/.codex/config.toml" <<'EOF'
-          model = "gpt-6-astra"
+          model = "gpt-6.1-sol"
           model_provider = "xingchi"
+          approval_policy = "never"
 
           [model_providers.xingchi]
           name = "Xingchi"
