@@ -1,0 +1,4 @@
+Tugas: bikinkan gue foto skematik esp32
+Status: selesai
+Membuat gambar SVG mandiri skematik dasar ESP32 DevKit: daya USB, GPIO23, resistor 330 Ω, LED, dan GND. Diagram berupa blok fungsi, bukan tata letak fisik pin.
+Validasi: SVG berhasil diparse sebagai XML; koneksi LED dan resistor diperiksa. Tidak ada paket baru atau API yang digunakan.

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="720" viewBox="0 0 1080 720" role="img" aria-labelledby="title desc">
+<title id="title">Skematik dasar ESP32 DevKit dengan LED eksternal</title>
+<desc id="desc">ESP32 mendapat daya melalui USB. GPIO23 dihubungkan ke resistor 330 ohm, anoda LED, lalu katoda LED ke GND. Pin 3V3, GPIO21, GPIO22, RX0 dan TX0 ditampilkan tanpa sambungan.</desc>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dfe7ef"/></pattern></defs>
+<rect width="1080" height="720" fill="#f8fafc"/><rect x="28" y="130" width="1024" height="440" rx="16" fill="url(#grid)" stroke="#dbe4ee"/>
+<g font-family="Arial, sans-serif" fill="#142b42"><text x="48" y="60" font-size="30" font-weight="700">ESP32 · Skematik Dasar</text><text x="48" y="94" font-size="16" fill="#52677d">Contoh rangkaian LED eksternal melalui GPIO23</text></g>
+<g fill="none" stroke="#223d55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="340" y="195" width="280" height="310" rx="10" fill="#fff"/>
+<path d="M160 295H340" stroke="#d36b24"/><rect x="90" y="267" width="70" height="56" rx="6" fill="#fff"/>
+<path d="M620 255H710M710 243V267H790V243ZM790 255H865V316"/>
+<path d="M849 316H881L865 344ZM849 349H881M865 349V420H730"/>
+<path d="M889 316L905 300M899 300H905V306M897 334L913 318M907 318H913V324" stroke="#d36b24" stroke-width="2"/>
+<path d="M730 420V460M711 460H749M718 468H742M725 476H735"/>
+<path d="M340 430H265V460M246 460H284M253 468H277M260 476H270"/>
+<path d="M340 245H290M620 310H665M620 355H665M620 400H665M620 445H665"/>
+</g>
+<g font-family="Arial, sans-serif" fill="#142b42" font-size="16">
+<text x="480" y="230" text-anchor="middle" font-size="14" fill="#63788c">U1 · BLOK FUNGSIONAL</text>
+<text x="480" y="305" text-anchor="middle" font-size="28" font-weight="700">ESP32</text><text x="480" y="335" text-anchor="middle" font-size="19">DevKit</text>
+<text x="356" y="251">3V3</text><text x="356" y="290">USB</text><text x="356" y="436">GND</text>
+<text x="606" y="260" text-anchor="end">GPIO23</text><text x="606" y="315" text-anchor="end">GPIO21</text><text x="606" y="360" text-anchor="end">GPIO22</text><text x="606" y="405" text-anchor="end">RX0</text><text x="606" y="450" text-anchor="end">TX0</text>
+<text x="125" y="302" text-anchor="middle" font-size="15" font-weight="700">USB</text><text x="100" y="353" fill="#52677d">Daya 5 V dari USB</text>
+<text x="750" y="211" text-anchor="middle" font-weight="700">R1</text><text x="750" y="233" text-anchor="middle">330 Ω</text><text x="921" y="328" font-weight="700">D1</text><text x="921" y="351">LED merah</text><text x="834" y="306" font-size="13">A</text><text x="834" y="369" font-size="13">K</text>
+<text x="730" y="506" text-anchor="middle">GND</text><text x="265" y="506" text-anchor="middle">GND</text>
+<text x="480" y="474" text-anchor="middle" font-size="13" fill="#63788c">Logika GPIO: 3,3 V</text>
+</g>
+<g font-family="Arial, sans-serif" fill="#52677d" font-size="16"><text x="48" y="610" font-weight="700" fill="#142b42">Sambungan: GPIO23 → R1 330 Ω → anoda LED (A); katoda LED (K) → GND.</text><text x="48" y="641">HIGH menyalakan LED. Gunakan daya USB; jangan memasukkan 5 V ke pin GPIO.</text><text x="48" y="673" font-size="14">Diagram fungsi, bukan urutan fisik pin. Cocokkan label pin dengan papan ESP32 yang digunakan.</text></g>
+</svg>

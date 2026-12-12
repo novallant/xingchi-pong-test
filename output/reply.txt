@@ -1,0 +1,1 @@
+Noval, gambar skematik dasar ESP32 sudah dibuat di output/skematik-esp32.svg, lengkap dengan contoh sambungan LED ke GPIO23 dan resistor 330 Ω.
