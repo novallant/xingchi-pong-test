@@ -51,9 +51,9 @@ jobs:
         env:
           XINGCHI_API_KEY: ${{ secrets.XINGCHI_API_KEY }}
         run: |
-          codex exec --sandbox read-only --ask-for-approval never \
-            -o pong-result.txt \
-            "Reply with exactly the word PONG and nothing else. Do not edit any file."
+          codex exec --sandbox read-only \
+            "Reply with exactly the word PONG and nothing else. Do not edit any file." \
+            > pong-result.txt 2>&1
           echo "--- jawaban Astra ---"
           cat pong-result.txt
 
