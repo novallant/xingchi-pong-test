@@ -53,7 +53,7 @@ jobs:
         run: |
           codex exec --sandbox read-only \
             "Reply with exactly the word PONG and nothing else. Do not edit any file." \
-            > pong-result.txt 2>&1
+            2>&1 | tee pong-result.txt
           echo "--- jawaban Astra ---"
           cat pong-result.txt
 
