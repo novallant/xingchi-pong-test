@@ -38,6 +38,7 @@ jobs:
           cat > "$HOME/.codex/config.toml" <<'EOF'
           model = "gpt-6-astra"
           model_provider = "xingchi"
+          approval_policy = "never"
 
           [model_providers.xingchi]
           name = "Xingchi"
@@ -46,6 +47,13 @@ jobs:
           wire_api = "responses"
           EOF
           cat "$HOME/.codex/config.toml"
+
+      - name: List models for this key
+        env:
+          XINGCHI_API_KEY: ${{ secrets.XINGCHI_API_KEY }}
+        run: |
+          curl -s https://api.xingchiapi.com/v1/models \
+            -H "Authorization: Bearer $XINGCHI_API_KEY" | jq -r '.data[].id'
 
       - name: Ask Astra to reply PONG
         env:
