@@ -1,0 +1,63 @@
+# Tes pembuktian satu kali: apakah Codex CLI bisa ngomong ke Xingchi
+# (model gpt-6-astra, Responses API) dari dalam runner GitHub Actions?
+#
+# Dijalankan MANUAL saja (workflow_dispatch) — bukan jadwal. Kalau tes ini
+# jawab PONG, rute GitHub kebuka dan baru bangun agen benerannya.
+# Kalau 403, rutenya mati dan kamu nggak keluar duit sepeser pun.
+#
+# Key TIDAK ada di file mana pun di repo ini. Key kamu simpan sendiri
+# sebagai GitHub Secret bernama XINGCHI_API_KEY (lihat README.md).
+name: Xingchi pong test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pong:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Codex CLI
+        run: |
+          npm install -g @openai/codex
+          codex --version
+
+      - name: Point Codex at Xingchi (Responses API)
+        run: |
+          mkdir -p "$HOME/.codex"
+          cat > "$HOME/.codex/config.toml" <<'EOF'
+          model = "gpt-6-astra"
+          model_provider = "xingchi"
+
+          [model_providers.xingchi]
+          name = "Xingchi"
+          base_url = "https://api.xingchiapi.com/v1"
+          env_key = "XINGCHI_API_KEY"
+          wire_api = "responses"
+          EOF
+          cat "$HOME/.codex/config.toml"
+
+      - name: Ask Astra to reply PONG
+        env:
+          XINGCHI_API_KEY: ${{ secrets.XINGCHI_API_KEY }}
+        run: |
+          codex exec --sandbox read-only --ask-for-approval never \
+            -o pong-result.txt \
+            "Reply with exactly the word PONG and nothing else. Do not edit any file."
+          echo "--- jawaban Astra ---"
+          cat pong-result.txt
+
+      - name: Check the answer
+        run: |
+          grep -q "PONG" pong-result.txt
+          echo "PONG diterima — rute Xingchi lewat GitHub Actions JALAN."
