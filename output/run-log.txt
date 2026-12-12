@@ -1,4 +1,5 @@
-Tugas: bikinkan gue foto skematik esp32
+Tugas: buat prompt skematik CPU Intel Core i3-1215U sangat detail.
 Status: selesai
-Membuat gambar SVG mandiri skematik dasar ESP32 DevKit: daya USB, GPIO23, resistor 330 Ω, LED, dan GND. Diagram berupa blok fungsi, bukan tata letak fisik pin.
-Validasi: SVG berhasil diparse sebagai XML; koneksi LED dan resistor diperiksa. Tidak ada paket baru atau API yang digunakan.
+Membuat prompt Bahasa Indonesia untuk skematik motherboard Intel Core i3-1215U dengan 16 bagian rangkaian, tabel koneksi, BOM, sequencing, dan verifikasi sumber. Prompt membedakan skematik motherboard dari rangkaian internal CPU serta melarang pinout dan spesifikasi rekaan.
+Hasil: output/prompt-skematik-i3-1215u.txt
+Validasi: prompt dan metadata diperiksa; daftar file output diperbarui; reply.txt sama dengan field reply di data.json. Tidak menggunakan API atau memasang paket.

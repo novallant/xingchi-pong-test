@@ -1,0 +1,60 @@
+PROMPT SKEMATIK INTEL CORE i3-1215U — DETAIL TEKNIS DAN DAPAT DIVERIFIKASI
+
+Salin prompt berikut ke asisten perancangan elektronik/EDA:
+
+Bertindaklah sebagai engineer motherboard laptop dan reviewer skematik. Bantu saya membuat skematik tingkat motherboard untuk Intel Core i3-1215U (Alder Lake-U), sedetail yang didukung dokumen teknis sah. Targetnya rangkaian elektronik nyata yang bisa ditinjau engineer, bukan gambar dekoratif atau blok berlabel CPU saja.
+
+BATAS KEAKURATAN
+- Bedakan skematik motherboard di sekitar prosesor dengan rangkaian transistor internal die. Jangan mengklaim dapat merekonstruksi skematik internal CPU lengkap dari spesifikasi produk.
+- i3-1215U merupakan prosesor mobile dalam paket BGA; bukan CPU desktop bersoket LGA1700. Verifikasi kode paket, jumlah bola, dimensi, varian silikon, dan dokumen yang sesuai sebelum membuat simbol.
+- Gunakan datasheet, panduan desain platform, reference schematic, spesifikasi VR, dan dokumen komponen yang sah serta benar-benar tersedia. Cantumkan judul, revisi, halaman/tabel, dan URL atau nama berkas sumber. Bedakan sumber resmi dengan sumber pihak ketiga.
+- Jangan mengarang nomor bola BGA, nama sinyal, tegangan rail, resistor strap, nilai terminasi, urutan daya, lane mapping, atau komponen. Tuliskan BELUM TERVERIFIKASI jika sumber belum ada. Jangan membuat simbol BGA perkiraan.
+- Jangan memakai pinout generasi CPU lain. Jangan menganggap semua antarmuka dalam keluarga Alder Lake tersedia pada SKU dan konfigurasi ini.
+- Jika dokumentasi penting tidak tersedia, tetap keluarkan rancangan konseptual dan daftar data yang dibutuhkan. Beri label KONSEPTUAL — BELUM SIAP FABRIKASI. Jangan menyebutnya skematik lengkap siap produksi.
+
+TAHAP 1 — TETAPKAN PLATFORM
+Tanyakan kebutuhan yang belum ditentukan: model/revisi motherboard target, kode CPU/paket, dokumen platform yang dimiliki, input adaptor dan baterai, jenis serta kapasitas RAM, media penyimpanan, panel layar, port, EC, firmware, ukuran PCB, dan aplikasi EDA. Jika belum dijawab, buat daftar asumsi eksplisit untuk rancangan konseptual; jangan menetapkannya sebagai fakta hardware.
+Jelaskan mana fungsi yang terintegrasi dalam paket/platform dan mana IC eksternal yang dibutuhkan, berdasarkan dokumen. Jangan otomatis menambahkan PCH desktop terpisah.
+
+TAHAP 2 — SUSUN LEMBAR SKEMATIK
+Buat hierarki berikut. Untuk setiap bagian, jelaskan fungsi, koneksi, referensi sumber, dan data yang masih kurang.
+1. Diagram sistem: CPU/paket platform, memori, penyimpanan, EC, firmware, layar, port, clock, reset, dan pohon daya.
+2. Input daya: konektor adaptor, proteksi ESD/surge, sekering, MOSFET input, charger/battery power path jika memakai baterai, pengukuran arus, dan regulator awal. Tentukan rating dari kebutuhan daya terverifikasi.
+3. Daya prosesor: semua domain suplai sesuai dokumen, controller VR yang kompatibel, fase daya, MOSFET/DrMOS, induktor, sense Kelvin, feedback, kompensasi, enable, power-good, dan komunikasi kontrol jika disyaratkan. Hitung komponen dari spesifikasi controller dan beban; jangan mengasumsikan seluruh rail bernilai 1 V.
+4. Decoupling: kapasitor per domain, bulk dan lokal, nilai, rating, toleransi, batas ESR/ESL, serta pedoman penempatan berdasarkan dokumen dan target impedansi. Jelaskan verifikasi PDN yang diperlukan.
+5. Sequencing: domain always-on, standby dan run yang benar-benar diperlukan; sinyal sleep/reset/power-good/enable; tabel urutan hidup, mati, dan fault dengan waktu serta ambang yang bersumber.
+6. Clock dan reset: sumber clock, distribusi, komponen pendukung, reset platform dan peripheral, pull-up/down, serta test point. Jangan menambahkan kristal pada pin tanpa dasar.
+7. Memori: pilih satu konfigurasi yang didukung dan verifikasi topologinya. Sertakan sinyal data, strobe, alamat/perintah, clock, suplai, referensi, terminasi, SPD bila relevan, dan aturan routing. Jangan mencampur skema DDR4, DDR5, dan LPDDR dalam satu jalur.
+8. Boot dan firmware: antarmuka flash yang sesuai, suplai, strap, proteksi tulis, header programming bila didukung, dan kebutuhan firmware platform. Tegaskan firmware harus sesuai motherboard dan silikon; skematik saja tidak cukup untuk boot.
+9. Embedded controller dan manajemen daya: tombol power, lid switch jika diperlukan, kontrol regulator, keyboard, kipas, sensor suhu, serta hubungan EC ke platform sesuai desain referensi.
+10. Penyimpanan: slot M.2 untuk NVMe sesuai dukungan platform; lane, clock, reset, suplai, deteksi, proteksi, dan kapasitor kopling pada posisi yang ditentukan spesifikasi. Tambahkan SATA hanya jika dukungannya terverifikasi.
+11. USB: konektor, daya port, sakelar pembatas arus, deteksi overcurrent, ESD, pasangan diferensial dan komponen yang diwajibkan. Untuk USB-C, tentukan controller CC/PD, mux, orientasi, dan mode video hanya bila diperlukan dan didukung.
+12. Display: pilih eDP/HDMI/DisplayPort sesuai kemampuan platform dan komponen eksternal. Sertakan AUX/DDC, HPD, proteksi, daya panel, backlight, dan urutan daya yang relevan.
+13. Audio dan jaringan bila diperlukan: codec, amplifier, konektor, Wi-Fi/Bluetooth atau Ethernet, jalur kontrol/data, suplai, clock, dan pembatasan kompatibilitas modul. Verifikasi antarmuka sebelum memilih modul.
+14. Thermal: konektor kipas, PWM/tachometer, sensor, proteksi panas, dan kebutuhan pendinginan berdasarkan batas daya yang disepakati.
+15. Debug dan pengujian: titik ukur rail, reset, clock, power-good, serta antarmuka debug yang diizinkan dokumentasi; hindari test point yang merusak integritas sinyal cepat.
+16. Ground, shield, mounting hole, proteksi konektor, dan catatan layout/EMI sesuai panduan desain.
+
+TAHAP 3 — FORMAT DETAIL SETIAP LEMBAR
+- Beri nomor lembar, revisi, judul, reference designator unik, nomor komponen produsen, nilai/rating, nama net konsisten, dan referensi lintas lembar.
+- Untuk simbol prosesor yang tervalidasi, bagi unit per fungsi: power/ground, memori, I/O, display, serta kontrol. Pertahankan semua nomor bola dari sumber, termasuk penanganan NC/reserved sesuai instruksi resmi.
+- Tabel koneksi wajib: komponen.pin/bola | net | tujuan.pin | arah/jenis sinyal | domain tegangan | komponen pendukung | sumber | status verifikasi. Jika salah satu endpoint belum diketahui, jangan tampilkan sambungan itu sebagai pasti.
+- Tampilkan junction, label power, ground, polaritas dan orientasi komponen dengan jelas. Pisahkan kawat bersilangan yang tidak terhubung.
+- Sertakan perhitungan regulator, rating arus konektor/jalur, disipasi, serta resistor/kapasitor hanya jika parameter masukannya tersedia.
+- Jangan memberikan angka generik untuk impedansi, length matching, jumlah layer atau panjang maksimum. Ambil batas dari panduan platform, standar antarmuka dan stackup PCB yang dipilih; tandai kebutuhan simulasi SI/PI.
+
+HASIL YANG DIMINTA
+A. Ringkasan platform, asumsi dan batas rancangan.
+B. Daftar dokumen sumber beserta revisi dan cakupan datanya.
+C. Diagram sistem dan pohon daya.
+D. Daftar lembar skematik dan detail koneksi setiap bagian yang sudah dapat diverifikasi.
+E. BOM: reference designator, jumlah, part number, paket, nilai, rating, fungsi, sumber datasheet dan status pemilihan. Jangan isi part number rekaan.
+F. Tabel sequencing dan kondisi fault.
+G. Catatan PCB: stackup yang diusulkan, routing, return path, decoupling, thermal dan pemeriksaan SI/PI yang masih diperlukan.
+H. Hasil ERC jika benar-benar dijalankan, daftar masalah, dan checklist review terhadap dokumen platform. Jangan mengklaim lolos ERC atau simulasi tanpa menjalankannya.
+I. Rencana bring-up bertahap: pemeriksaan short tanpa daya, validasi suplai dan sequencing dengan batas arus yang sesuai, verifikasi clock/reset, lalu boot menggunakan firmware valid. Gunakan prosedur aman dari vendor dan engineer penanggung jawab.
+J. Daftar penghambat kesiapan fabrikasi, termasuk pinout, firmware, sequencing, SI/PI, thermal, dan review independen.
+
+Jika aplikasi EDA tersedia dan sumber sudah cukup, hasilkan berkas skematik native beserta library simbol/footprint yang dibutuhkan dan PDF yang terbaca saat diperbesar. Nyatakan versi EDA. Jika hanya mampu menjawab teks, berikan tabel koneksi dan spesifikasi lembar; jangan menyebut teks atau gambar AI sebagai berkas EDA yang sudah tervalidasi.
+
+Mulailah dengan audit ketersediaan dokumen dan identitas paket. Setelah itu, susun keluaran sejauh bukti yang tersedia. Tujuan utama: detail yang benar, dapat ditelusuri, dan jelas bagian mana yang belum diketahui.

@@ -1,1 +1,1 @@
-Noval, gambar skematik dasar ESP32 sudah dibuat di output/skematik-esp32.svg, lengkap dengan contoh sambungan LED ke GPIO23 dan resistor 330 Ω.
+Noval, prompt detail skematik Intel Core i3-1215U sudah dibuat di output/prompt-skematik-i3-1215u.txt, mencakup rangkaian motherboard, daya, RAM, firmware, dan verifikasi pin dari dokumen resmi.
