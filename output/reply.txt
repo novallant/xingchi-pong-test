@@ -1,1 +1,1 @@
-Noval, prompt detail skematik Intel Core i3-1215U sudah dibuat di output/prompt-skematik-i3-1215u.txt, mencakup rangkaian motherboard, daya, RAM, firmware, dan verifikasi pin dari dokumen resmi.
+Noval, rancangan konseptual motherboard i3-1215U sudah dibuat di output/rancangan-motherboard-i3-1215u.md, lengkap dengan 16 rencana lembar, BOM awal, dan rencana pengujian. Pinout serta dokumen platform belum tersedia, jadi rancangan belum siap fabrikasi.
