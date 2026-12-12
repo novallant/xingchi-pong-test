@@ -1,8 +1,8 @@
-Waktu UTC: 2026-12-12T03:54:59.880621+00:00
+Waktu UTC: 2026-12-12T04:03:46.448213+00:00
 Status: selesai
-Tugas: task-chat.md
-Hasil baru: output/night-drive.html
-Ringkasan: Membuat Night Drive, game balap malam dalam satu file HTML mandiri: visual jalan perspektif, mobil dan kota orisinal, lalu lintas acak, skor, nitro, rem, jeda, mulai ulang, rekor lokal, serta kontrol keyboard dan sentuh. Tidak memakai aset eksternal atau paket baru.
-Validasi: pemeriksaan JavaScript dengan Node lulus untuk akselerasi, skor, jeda/lanjut, tabrakan, mulai ulang, nitro, dan pemanggilan render pada ukuran desktop serta ponsel memakai canvas tiruan.
-Batas validasi: pratinjau Chromium gagal dijalankan akibat pembatasan lingkungan (direktori profil dan crashpad/socket); tampilan belum diverifikasi di browser. Artefak browser sementara dibersihkan.
-Akses: tanpa permintaan API, tanpa unduhan aset, tanpa instalasi paket. Perubahan hanya di output/; file lama dipertahankan; .github/ dan dashboard root tidak diubah.
+Tugas: task-chat.md — buat game seperti Real Racing; HTML diperbolehkan.
+Hasil baru: output/apex-circuit.html
+Ringkasan: Membuat Apex Circuit dalam satu HTML mandiri: sirkuit pesisir perspektif, tikungan, tiga lap, tujuh rival, posisi balapan, gas/rem, penalti keluar lintasan dan tabrakan, waktu dan rekor lokal, jeda, mulai ulang, serta kontrol keyboard dan sentuh. Bisa dibuka offline tanpa aset eksternal atau paket baru.
+Validasi: sintaks JavaScript lulus. Pemeriksaan Node dengan DOM/canvas tiruan lulus untuk hitung mundur, akselerasi, rem, jeda/lanjut, tabrakan, tiga lap, finis, penyimpanan rekor, mulai ulang, serta render ukuran desktop dan ponsel.
+Batas validasi: Chromium headless berhenti dengan exit 134; tampilan dan interaksi browser belum terverifikasi. Artefak pemeriksaan sementara dibersihkan.
+Akses: tanpa panggilan API, tanpa instalasi paket. Semua hasil di output/; file lama dipertahankan. .github/ dan dashboard HTML root tidak diubah.
