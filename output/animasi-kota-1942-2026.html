@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1942 → 2026 · Kota di Tepi Sungai</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030710}body{display:grid;place-items:center}canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+</style>
+<canvas aria-label="Animasi 20 detik: kota kecil tepi sungai tahun 1942 tumbuh menjadi metropolis bercahaya tahun 2026. Klik atau tekan spasi untuk memutar ulang." role="img" tabindex="0"></canvas>
+<script>
+(()=>{
+'use strict';
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let W,H,dpr,start=performance.now();
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+let seed=1942;
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const stars=Array.from({length:95},()=>({x:rand(),y:rand()*.37,r:.3+rand()*1.1,p:rand()*6.28}));
+const buildings=[];
+for(let row=0;row<18;row++)for(let col=0;col<15;col++){
+ const depth=.06+row*.049,x=-.97+col*.138+(rand()-.5)*.035;
+ const river=-.06-.48*depth;
+ if(Math.abs(x-river)<.13+depth*.035 || col===9 || row===11)continue;
+ const core=clamp(1-Math.abs(x-.25)*.65-depth*.35);
+ const birth=rand()<.085?0:.07+rand()*.63;
+ buildings.push({x,depth,birth,w:.035+rand()*.019,height:.035+rand()*.19*core,
+  upgrade:.24+rand()*.45,glass:rand(),roof:rand(),phase:rand()*6.28});
+}
+buildings.sort((a,b)=>a.depth-b.depth);
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function project(x,d){const s=.22+d*.9;return {x:W*(.5+x*s*.62),y:H*(.32+Math.pow(d,1.42)*.69),s}}
+function line(x1,y1,x2,y2,color,width=1){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function poly(points,color){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+function text(str,x,y,size,color,weight=500){ctx.font=`${weight} ${size}px system-ui, sans-serif`;ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(str,x,y)}
+function riverPath(){ctx.beginPath();for(let i=0;i<=40;i++){let d=i/40,p=project(-.06-.48*d-(.085+.035*d),d);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}for(let i=40;i>=0;i--){let d=i/40,p=project(-.06-.48*d+(.085+.035*d),d);ctx.lineTo(p.x,p.y)}ctx.closePath()}
+function drawBuilding(b,p,t){
+ const appear=ease((p-b.birth)/.065);if(!appear)return;
+ const modern=ease((p-b.upgrade)/.2),q=project(b.x,b.depth),unit=Math.min(W,H*1.02);
+ const bw=b.w*unit*q.s,side=bw*.35;
+ const bh=(.017+(b.height*modern))*unit*q.s*appear;
+ const x=q.x,y=q.y,top=y-bh,night=ease((p-.36)/.5);
+ const hue=b.glass>.48?195:225;
+ poly([[x-bw/2,y],[x+bw/2,y],[x+bw/2,top],[x-bw/2,top]],`hsl(${hue} ${18+modern*20}% ${13+modern*8}%)`);
+ poly([[x+bw/2,y],[x+bw/2+side,y-side*.5],[x+bw/2+side,top-side*.5],[x+bw/2,top]],`hsl(${hue} 33% ${9+modern*6}%)`);
+ poly([[x-bw/2,top],[x+bw/2,top],[x+bw/2+side,top-side*.5],[x-bw/2+side,top-side*.5]],`hsl(${hue} 27% ${23+modern*7}%)`);
+ if(modern<.35){poly([[x-bw*.65,top],[x+side*.4,top-bw*.43*(1-modern)],[x+bw*.65,top]],'#6b4637')}
+ const floors=Math.max(1,Math.floor(bh/(unit*.007*q.s))),cols=Math.max(2,Math.floor(bw/(unit*.009*q.s)));
+ const ww=bw/(cols+1)*.38,wh=Math.min(bh/(floors+1)*.43,unit*.004*q.s);
+ for(let f=1;f<=floors;f++)for(let c=1;c<=cols;c++){
+  const lit=Math.sin(f*17+c*41+b.phase)>-.25-night*.45;
+  ctx.fillStyle=lit?(modern>.6&&b.glass>.5?'#85e6ef':'#ffd393'):'#293d4d';
+  ctx.globalAlpha=lit?.5+night*.5:.28;ctx.fillRect(x-bw/2+c*bw/(cols+1)-ww/2,y-f*bh/(floors+1),ww,wh);
+ }ctx.globalAlpha=1;
+ if(modern>.85&&bh>unit*.12){line(x+side*.5,top-side*.25,x+side*.5,top-bw*.65,'#7096ad',Math.max(.7,q.s));ctx.fillStyle=`rgba(255,104,110,${.5+.5*Math.sin(t*3+b.phase)**2})`;ctx.fillRect(x+side*.5-1,top-bw*.65,2,2)}
+ if(modern>.65&&b.glass>.72){line(x-bw/2,top,x-bw/2,y,'#53aab56b',1)}
+}
+function draw(t){
+ const p=ease(clamp(t/17.5)),night=ease((p-.35)/.6),unit=Math.min(W,H),year=Math.min(2026,Math.floor(1942+84*clamp(t/17.5)));
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#030711');sky.addColorStop(.35,`rgb(${12+night*7},${22+night*8},${32+night*19})`);sky.addColorStop(1,'#060e15');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ for(const s of stars){ctx.globalAlpha=(.2+night*.5)*(.65+.35*Math.sin(t*.5+s.p));ctx.fillStyle='#c4deed';ctx.fillRect(s.x*W,s.y*H,s.r,s.r)}ctx.globalAlpha=1;
+ const glow=ctx.createRadialGradient(W*.57,H*.37,0,W*.57,H*.37,W*.5);glow.addColorStop(0,`rgba(35,119,151,${.08+night*.16})`);glow.addColorStop(1,'#10283c00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ // Distant hills retain the silhouette of the original river valley.
+ poly([[0,H*.36],[0,H*.31],[W*.12,H*.265],[W*.25,H*.32],[W*.4,H*.28],[W*.54,H*.33],[W*.74,H*.265],[W,H*.31],[W,H*.4]],'#101f29');
+ poly([[0,H*.36],[W*.5,H*.32],[W,H*.36],[W,H],[0,H]],'#0b191e');
+ // Street grid follows the same perspective as the city.
+ for(let d=.12;d<1;d+=.098){const a=project(-1.4,d),b=project(1.4,d);line(a.x,a.y,b.x,b.y,`rgba(72,92,96,${.16+night*.16})`,1+d*3)}
+ for(let x=-1.1;x<=1.11;x+=.138){const a=project(x,0),b=project(x,1);line(a.x,a.y,b.x,b.y,'#23323a',1.2)}
+ riverPath();const water=ctx.createLinearGradient(0,H*.32,W*.25,H);water.addColorStop(0,'#264757');water.addColorStop(.6,'#0a2e40');water.addColorStop(1,'#071d2a');ctx.fillStyle=water;ctx.fill();
+ ctx.save();riverPath();ctx.clip();
+ for(let i=0;i<65;i++){const d=(i/65+t*.012)%1,q=project(-.06-.48*d,d);const r=Math.sin(i*92.3);const rw=(.02+Math.abs(r)*.07)*W*q.s;line(q.x+r*W*.045*q.s,q.y,q.x+r*W*.045*q.s+rw,q.y,`rgba(${night>.4?'105,201,219':'122,157,170'},${.06+Math.sin(i*4+t)*.025+night*.06})`,1+d*2)}
+ ctx.restore();
+ // Two bridges emerge as the village expands.
+ for(const [d,birth] of [[.57,.23],[.23,.53]]){const f=ease((p-birth)/.1);if(f){const rx=-.06-.48*d,a=project(rx-.15,d),b=project(rx+.15,d);ctx.globalAlpha=f;line(a.x,a.y,b.x,b.y,'#13222d',5+d*8);line(a.x,a.y-3,b.x,b.y-3,'#9c9b80',1);if(night>.2)line(a.x,a.y,b.x,b.y,`rgba(255,210,141,${night*.65})`,1.5);ctx.globalAlpha=1}}
+ for(const b of buildings)drawBuilding(b,p,t);
+ // Tiny streams of headlights make the modern city feel alive.
+ ctx.globalCompositeOperation='screen';
+ for(let i=0;i<38*night;i++){const d=(i*.071+t*(i%2?.025:-.018)+10)%1,x=.272;const q=project(x,d);ctx.fillStyle=i%2?'#ff896b':'#d2f5ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=5;ctx.fillRect(q.x+(i%2?2:-2)*q.s,q.y,1.4+q.s,2+q.s*2)}ctx.shadowBlur=0;ctx.globalCompositeOperation='source-over';
+ // Atmospheric vignette keeps the date and skyline readable.
+ const vignette=ctx.createRadialGradient(W*.5,H*.5,unit*.2,W*.5,H*.5,Math.max(W,H)*.72);vignette.addColorStop(0,'#00000000');vignette.addColorStop(1,'#000711c9');ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ const titleSize=Math.max(9,Math.min(13,W*.027));
+ text('S E B U A H  K O T A  ·  S E B U A H  P E R J A L A N A N',W/2,H*.075,titleSize,'#9bafb9');
+ text(String(year),W/2,H*.195,Math.min(112,unit*.21),'#e9f3ef',250);
+ const label=p<.13?'BERMULA DARI TEPI SUNGAI':p<.45?'JALAN MENJADI HARAPAN':p<.78?'MIMPI TUMBUH MENJULANG':'MASA DEPAN MENYALA';
+ text(label,W/2,H*.24,Math.max(10,unit*.021),'#87b9c8',500);
+ const fade=ease((t-17.6)/1.1);if(fade){ctx.fillStyle=`rgba(2,7,15,${fade*.8})`;ctx.fillRect(0,0,W,H);ctx.globalAlpha=fade;text('84 TAHUN. SATU SUNGAI.',W/2,H*.43,unit*.026,'#93bfca',500);text('BUILT WITH AI',W/2,H*.51,unit*.068,'#f0f8f4',650);text('1942 — 2026',W/2,H*.565,unit*.025,'#a0b7c0');if(t>=20)text('KLIK / SPASI UNTUK PUTAR ULANG',W/2,H*.64,Math.max(10,unit*.02),'#7799a8');ctx.globalAlpha=1}
+ const margin=W*.09;ctx.fillStyle='#6d99a233';ctx.fillRect(margin,H*.94,W-2*margin,2);ctx.fillStyle='#8bd9df';ctx.fillRect(margin,H*.94,(W-2*margin)*clamp(t/20),2);
+ text('1942',margin,H*.965,10,'#7e9da9');text('2026',W-margin,H*.965,10,'#7e9da9');
+}
+let pending;
+// A single animation chain; replay can also restart during playback.
+function animate(now){const t=Math.min(20,(now-start)/1000);draw(t);if(t<20)pending=requestAnimationFrame(animate)}
+canvas.addEventListener('click',()=>{cancelAnimationFrame(pending);start=performance.now();pending=requestAnimationFrame(animate)});
+canvas.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();canvas.click()}});
+pending=requestAnimationFrame(animate);
+})();
+</script>
+</html>
