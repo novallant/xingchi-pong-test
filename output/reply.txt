@@ -1,1 +1,1 @@
-Noval, rancangan konseptual motherboard i3-1215U sudah dibuat di output/rancangan-motherboard-i3-1215u.md, lengkap dengan 16 rencana lembar, BOM awal, dan rencana pengujian. Pinout serta dokumen platform belum tersedia, jadi rancangan belum siap fabrikasi.
+Noval, game balap malam Night Drive sudah jadi di output/night-drive.html. Bisa dimainkan offline, dengan kontrol keyboard atau sentuh, nitro, lalu lintas, dan rekor lokal.
