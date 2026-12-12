@@ -1,0 +1,62 @@
+# Agen Astra di GitHub Actions — Codex CLI + Xingchi (gpt-6-astra, Responses API)
+# Jalan terjadwal 2x sehari + bisa dijalankan manual dari tab Actions.
+# Tugasnya dibaca dari task.md — ganti file itu kalau mau ganti kerjaan agen.
+name: Astra agent
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0,12 * * *"   # 07:00 dan 19:00 WIB
+
+permissions:
+  contents: write
+
+concurrency:
+  group: astra-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Codex CLI
+        run: |
+          npm install -g @openai/codex
+          codex --version
+
+      - name: Point Codex at Xingchi (Responses API)
+        run: |
+          mkdir -p "$HOME/.codex"
+          cat > "$HOME/.codex/config.toml" <<'EOF'
+          model = "gpt-6-astra"
+          model_provider = "xingchi"
+
+          [model_providers.xingchi]
+          name = "Xingchi"
+          base_url = "https://api.xingchiapi.com/v1"
+          env_key = "XINGCHI_API_KEY"
+          wire_api = "responses"
+          EOF
+
+      - name: Run the agent on task.md
+        env:
+          XINGCHI_API_KEY: ${{ secrets.XINGCHI_API_KEY }}
+        run: |
+          codex exec --sandbox workspace-write \
+            "Baca AGENTS.md dan task.md di repo ini, lalu kerjakan tugas di task.md sampai selesai. Tulis semua hasil ke folder output/. Jangan ubah apa pun di .github/, jangan baca atau mencetak secret, dan jangan install paket baru."
+
+      - name: Commit results
+        run: |
+          git config user.name "astra-agent"
+          git config user.email "astra-agent@users.noreply.github.com"
+          git add output/
+          git diff --cached --quiet || git commit -m "Agent run: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
