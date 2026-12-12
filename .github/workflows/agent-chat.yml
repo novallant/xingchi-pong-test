@@ -1,0 +1,88 @@
+# Agen chat (dashboard) — dipicu saat Noval membuka issue "chat: ..." dari dashboard.
+# Alurnya: dashboard buka issue terisi otomatis -> Noval tap Submit di GitHub ->
+# workflow ini jalan, Codex + Sol mengerjakan isi issue -> hasil di-commit ke output/
+# + dibalas sebagai komentar issue + ditulis ke output/data.json buat dashboard.
+# Repo HARUS tetap Private: siapa pun yang bisa buka issue bisa memicu run agen
+# (pakai kuota Xingchi). Tidak ada secret di browser/dashboard — key hanya di Secret.
+name: Agent chat
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: astra-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: startsWith(github.event.issue.title, 'chat:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Codex CLI
+        run: |
+          npm install -g @openai/codex
+          codex --version
+
+      - name: Point Codex at Xingchi (Responses API)
+        run: |
+          mkdir -p "$HOME/.codex"
+          cat > "$HOME/.codex/config.toml" <<'EOF'
+          model = "gpt-6.1-sol"
+          model_provider = "xingchi"
+          approval_policy = "never"
+
+          [model_providers.xingchi]
+          name = "Xingchi"
+          base_url = "https://api.xingchiapi.com/v1"
+          env_key = "XINGCHI_API_KEY"
+          wire_api = "responses"
+          EOF
+
+      - name: Write chat task to file
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          printf '%s' "$ISSUE_BODY" > task-chat.md
+          wc -c task-chat.md
+
+      - name: Run the agent on the chat task
+        env:
+          XINGCHI_API_KEY: ${{ secrets.XINGCHI_API_KEY }}
+        run: |
+          codex exec --sandbox workspace-write \
+            "Baca tugas dari file task-chat.md di repo ini lalu kerjakan sampai selesai. Tulis semua hasil ke folder output/. Sesudah selesai, tulis ringkasan ke output/run-log.txt dan tulis ulang output/data.json berisi daftar semua file di output/ + ringkasan run terakhir + field reply berisi jawaban singkat untuk Noval (Bahasa Indonesia). Juga tulis jawaban yang sama sebagai teks polos ke output/reply.txt. Jangan ubah apa pun di .github/, jangan menyentuh file dashboard HTML di root repo, jangan baca atau mencetak secret, dan jangan install paket baru." \
+            2>&1 | tee chat-run-log.txt
+
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "astra-agent"
+          git config user.email "astra-agent@users.noreply.github.com"
+          git add output/
+          git diff --cached --quiet || git commit -m "Agent chat run: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
+
+      - name: Reply on the issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ -f output/reply.txt ]; then
+            gh issue comment "$ISSUE_NUMBER" --body-file output/reply.txt
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "Agen selesai jalan tapi tidak menulis balasan. Cek log run dan folder output/ di repo."
+          fi
